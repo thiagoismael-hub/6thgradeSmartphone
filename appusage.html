@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Smartphone App Usage</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        #chart-container {
+            max-width: 500px;  /* limits chart size */
+            margin: auto;
+        }
+        canvas {
+            width: 100% !important;
+            height: auto !important;
+        }
+    </style>
+</head>
+<body>
+    <h2>My App Usage This Week</h2>
+    <div id="chart-container">
+        <canvas id="appChart"></canvas>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('appChart').getContext('2d');
+        const data = [11.53, 3.08, 2.65, 2.52, 2.02];
+        const labels = ['X', 'Safari', 'SimCity', 'WhatsApp', 'TikTok'];
+
+        const appChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: [
+                        '#FF6384',
+                        '#36A2EB',
+                        '#FFCE56',
+                        '#4BC0C0',
+                        '#9966FF'
+                    ],
+                    hoverOffset: 10  // slightly smaller on hover
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    title: {
+                        display: true,
+                        text: 'Smartphone App Usage (Hours)'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.raw;
+                                const total = context.chart.data.datasets[0].data.reduce((a,b) => a+b,0);
+                                const percentage = (value / total * 100).toFixed(1);
+                                return `${context.label}: ${value.toFixed(2)} h (${percentage}%)`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        color: '#fff',
+                        formatter: (value, ctx) => {
+                            const total = ctx.chart.data.datasets[0].data.reduce((a,b) => a+b,0);
+                            return (value / total * 100).toFixed(1) + '%';
+                        },
+                        font: {
+                            weight: 'bold',
+                            size: 14
+                        }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    </script>
+</body>
+</html>
